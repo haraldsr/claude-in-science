@@ -8,15 +8,11 @@
 <!-- One paragraph: what it is and what it is for. Not a sales pitch — the thing a new
      engineer needs before the file names mean anything. -->
 
-## Layout
+## Misleading paths
 
-<!-- Only the directories that matter, one line each. Not a file listing; Claude can read
-     the tree. Say which are noise, too — generated output, vendored code, fixtures. -->
-
-| Path | Holds |
-|---|---|
-| `src/` | |
-| `tests/` | |
+<!-- Only paths that would lead Claude astray: legacy code not to copy, generated output,
+     vendored code. No tour of the layout; Claude reads the tree itself. Delete the section
+     if nothing qualifies. -->
 
 ## Commands
 
@@ -30,10 +26,6 @@
 | Lint / format | |
 | Build | |
 | Run | |
-
-## Entrypoints
-
-<!-- Where execution starts, and the argument that matters. -->
 
 ## Gotchas
 

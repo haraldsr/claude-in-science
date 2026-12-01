@@ -41,6 +41,17 @@ PYEOF
 )
 if [ -z "$unwrapped" ]; then ok "every hook runs via bash (executable bits cannot matter)"
 else bad "hook(s) not wrapped in bash — a copy without exec bits disarms them: $unwrapped"; fi
+# A PreToolUse hook that crashes or times out lets the tool call through unless it sets
+# onFailure: block (docs › hooks; Claude Code 2.1.295+). Every guard must fail closed.
+openguards=$(python3 - "$ROOT/.claude/settings.json" <<'PYEOF'
+import json, sys
+j = json.load(open(sys.argv[1]))
+print(" | ".join(h["command"] for g in j.get("hooks", {}).get("PreToolUse", []) for h in g["hooks"]
+                 if h.get("onFailure") != "block"))
+PYEOF
+)
+if [ -z "$openguards" ]; then ok "every PreToolUse guard has onFailure: block (a crash or timeout denies)"
+else bad "guard(s) without onFailure: block — a crash or timeout lets the call through: $openguards"; fi
 command -v jq >/dev/null 2>&1 && ok "jq is on PATH" || bad "jq missing — every guard fails closed"
 # Anything in .claude/rules/ without `paths:` frontmatter loads into EVERY session as a real
 # rule. A template or a leftover draft parked there is therefore injected as instructions.

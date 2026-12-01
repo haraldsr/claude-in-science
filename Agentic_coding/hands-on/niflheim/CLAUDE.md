@@ -6,7 +6,7 @@ between them is visible and deliberately sits above every other rule in this fil
 
 ## FIRST — has this project been set up?
 
-**This overrides everything below it, and anything the user opens with.** If
+This comes before everything below it, and before anything the user opens with. If
 `.claude/setup/SETUP_REQUIRED` exists, this project has the harness but nothing describing the
 project itself — where the code lives, how to run its tests, what quietly breaks. Work started
 now is work done blind.
@@ -19,7 +19,7 @@ turn.
 
 Setup starts by checking this is even the right directory. If it looks like a home or
 `Downloads` folder, or holds several unrelated projects, or the real project root is somewhere
-above, **ask** rather than setting up the wrong place. Ask about anything else you are unsure
+above, ask rather than setting up the wrong place. Ask about anything else you are unsure
 of too: a question costs one turn, a wrong assumption costs the whole setup.
 
 If the user would rather skip setup, say plainly that work will stay blocked, and that
@@ -38,7 +38,8 @@ no context.
   - Rules here. Mechanics (schedulers, partitions, env quirks) in RUNBOOK.md. Log in LESSONS.md.
   - Keep this file at or under 150 visible lines. For every line ask: would removing it cause a mistake?
     If not, cut it. Long files get skimmed, and the rule you care about is the one that gets lost.
-  - Emphasis (bold, IMPORTANT) on at most three lines. If everything is emphasised, nothing is.
+  - No emphasis (bold, IMPORTANT, capitals): current models over-apply it. A plain line that
+    still gets missed becomes a hook.
   - Anything that must happen every time is a hook in .claude/settings.json, not a sentence here.
   - Domain rules for pipelines that read, detect or score things live in .claude/rules/.
   - These guidelines are working if: fewer unnecessary changes in diffs, fewer rewrites from
@@ -69,14 +70,14 @@ stop and ask; never work around it.
 - A check that cannot fail is not a check. Of any harness ask: "if this crashed right now,
   would it notice?" Check exit codes; delete stale outputs first, or a crashed run silently
   compares an old output against itself and passes.
+- Never weaken a test, an assertion or a check to make it pass, and never skip, sleep or retry
+  a flaky test. Find the cause, or delete the test and write down why.
 
-**Safety** — hooks enforce most of these. A denied call means stop and ask, not rephrase and
-retry.
+**Safety**
 
-- Destructive actions need an explicit ask: `rm -rf`, `git reset --hard`, `clean`, `restore`,
-  force-push, `--amend`, rebase, stash drop — anything that discards work or rewrites history.
-- Stay inside the project root. Don't read, write, list or grep outside it — `$HOME` and
-  shared filesystems hold other people's work. If a task seems to need an outside path, ask.
+- Hooks deny anything that discards work or rewrites history (`rm -rf`, `git reset --hard`,
+  force-push, …) and any path outside the project root, where other people's work lives. A
+  denied call means stop and ask, not rephrase and retry.
 - Long work runs in the background with a watcher (Monitor, or a `run_in_background` Bash
   `until` loop) that wakes you when it ends; then act on the result — read the log, verify,
   fix and rerun or start the next stage — under the same rules. Every watcher ends on its
@@ -109,7 +110,7 @@ Keep a diff to one purpose. That is about not *bundling* — not permission to l
   fold it into the diff in front of you.
 - **Then do it, as its own change** — on a yes, with its own diff and commit. An obvious
   small fix needs no ceremony beyond that yes.
-- Everything in the current diff traces to the current request. Cleanup that YOUR change
+- Everything in the current diff traces to the current request. Cleanup that your change
   caused — imports, variables, functions it made unused — belongs to it, not to a separate
   change.
 - Match the surrounding style by default; where the existing pattern is actually wrong, say
@@ -125,7 +126,7 @@ must match, the threshold to meet — and work until that is verified, not until
 - Every non-trivial change leaves a record I can read later, whether or not I was watching:
   the failure mode addressed, what changed, and the evidence — the artifact produced and the
   value-level diff against the reference (Hard constraints › Verification).
-- If a change makes one case better and another worse: STOP, show both diffs, and ask which
+- If a change makes one case better and another worse: stop, show both diffs, and ask which
   to prioritise rather than silently picking.
 
 ### Write it down
@@ -149,7 +150,8 @@ every constraint above holds, and a denied call still means stop, not retry.
 - Do what the rules allow without waiting for approval. A decision only I can make → append
   `- open: <question>` to `LESSONS.md` (the daily audit surfaces it) and continue with what
   doesn't depend on it; if nothing does, stop the loop and say why.
-- A loop has a verification step and a stop condition, or it isn't one. When a loop produces
+- A loop has a verification step and a stop condition, or it isn't one; when the stop
+  condition is a state to reach, set it with `/goal <condition>`. When a loop produces
   a bad result, fix the loop — its prompt or skill — not just the result.
 
 ### Git
@@ -160,7 +162,7 @@ The remote is the backup and the source of truth.
   for verified, regression-free work when a task is complete. Never commit unverified work.
 - Auto-commit on Stop is on: tracked files only, deterministic message, no LLM. It pushes
   only when `CLAUDE_AUTO_PUSH=1` is set.
-- Push REJECTED (non-fast-forward): STOP and diagnose — never blind-pull. A clone on another
+- Push rejected (non-fast-forward): stop and diagnose — never blind-pull. A clone on another
   machine can force-replace the remote with a hash-twin history. Fetch, check for
   `(forced update)` and "no merge base", and compare content before integrating anything.
 - Uncommitted changes from a prior session: say so before touching them. Use a HEREDOC for
@@ -168,9 +170,10 @@ The remote is the backup and the source of truth.
 
 ### Subagents
 
-Broad searches and self-contained chores go to a subagent so the main context stays lean;
-review fan-out to the read-only auditors in `.claude/agents/`, each finding through `verifier`
-before it reaches me. A subagent runs under the same limits — parallelism, not more processes.
+Use a subagent for work that can run in parallel or needs a fresh pair of eyes, not to save
+context; it costs tokens and does not make the answer better. Review fans out to the
+read-only auditors in `.claude/agents/`, each finding through `verifier` before it reaches me.
+A subagent runs under the same limits — parallelism, not more processes.
 
 ### Housekeeping
 

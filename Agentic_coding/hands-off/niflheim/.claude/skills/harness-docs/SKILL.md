@@ -23,7 +23,7 @@ opinion, the docs are the contract.
 2. For each claim this harness depends on, report `OK`, `CHANGED (was X, now Y)` or
    `COULD NOT VERIFY`, with the source URL:
    - **Hook events and their JSON** — `PreToolUse` `permissionDecision: deny`, `Stop` and
-     `SessionStart` `additionalContext`, `matcher` syntax. A renamed field silently disarms a
+     `SessionStart` `additionalContext`, `matcher` syntax, `onFailure: block` on every guard. A renamed field silently disarms a
      guard; this is the check that matters most.
    - **`settings.json` keys** used here: `permissions.allow/deny/defaultMode`, `sandbox`,
      `deniedMcpServers`, `attribution`, `env`.
@@ -31,7 +31,8 @@ opinion, the docs are the contract.
      `effort`, `tools`.
    - **CLAUDE.md guidance**: recommended length, rules versus judgement, what belongs in
      rules files and skills instead. If the guide now says less, name the lines here it would
-     cut — do not propose adding.
+     cut — do not propose adding. Ask the user to run `/doctor prompt-audit` (only they can)
+     and fold in what it flags: stale wording, missing files, contradictions.
    - **Loops, routines, auto mode**: `/loop` limits, where `/schedule` runs, what auto mode
      approves and flags.
 3. Also report anything new that would do a job a hook or skill here does by hand. A built-in

@@ -11,9 +11,6 @@ one, copy its **contents** into your project, done — no prior setup, nothing e
 All four ship **gated**: a fresh install refuses to edit source files until `/setup` has laid
 out the project's context. See *The setup gate*.
 
-The *Claude in Science* workshop page (`../Claude_in_Science_workshop/`) walks through
-installing `hands-on/niflheim`; keep its Setup section in step with *Install* below.
-
 ## Hands-on or hands-off
 
 The two rows are different tools, not a setting. Hands-on assumes you are there: Claude asks
@@ -308,7 +305,8 @@ What counts as good practice here moves with each model generation — the Claud
 removed most of its own system prompt for the Claude 5 models and retired plan mode — and
 every guide, this one included, dates. Sources, most authoritative first:
 
-- **Official docs** — <https://code.claude.com/docs/en/best-practices>, and the
+- **Official docs** — <https://code.claude.com/docs/en/best-practices>, the dated articles at
+  <https://claude.com/resources/best-practices>, and the
   [changelog](https://code.claude.com/docs/en/changelog) for what changed in the tool itself.
   The reference pages (hooks, settings, sub-agents, skills, scheduled tasks, checkpointing)
   are what the hooks and `settings.json` here depend on.
@@ -328,8 +326,16 @@ above the Terminus 2 scaffold on the same model — and what remains moves from 
 enforced configuration. So read these for lines to remove, not to add; a paper is a finding
 only if it changes a line here.
 
-- Claude Code docs › *What you can stop doing* (best-practices page, Oct 2026) — the advice
-  current models made unnecessary.
+- Claude Code docs › *What you can stop doing* (best-practices page, checked 1 Dec 2026) — the
+  advice current models made unnecessary: emphasis, subagents to save context, architecture
+  tours in `CLAUDE.md`. Also: guard hooks set `onFailure: "block"`, or a crash lets the call
+  through.
+- Claude Code team, *How the Claude Code team thinks about verification* (16 Nov 2026) — a
+  change never edits its own checks; flaky tests are fixed or deleted, never retried.
+- Anthropic, *Migrating our Messages API to Rust* (25 Nov 2026) — agents weakened over 100
+  ported assertions to make them pass; audit a passing test before trusting it.
+- Anthropic, *The enterprise guide to securing coding agents* (23 Nov 2026) — deny, ask,
+  allow; no broad allow rules; hooks fail closed.
 - Anthropic, *Harness design for long-running application development* (24 Mar 2026) —
   separate the evaluator from the generator and tune it sceptical; remove components one at
   a time when a model ships.
